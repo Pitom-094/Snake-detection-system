@@ -92,6 +92,14 @@ class TestModel(unittest.TestCase):
             with self.assertRaises(ModelLoadError):
                 load_model(checkpoint_path=p)
 
+    def test_invalid_download_url(self):
+        from src.model_loader import _download_checkpoint
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(ModelLoadError):
+                _download_checkpoint("ftp://example.com/model.pth", Path(d) / "m.pth")
+            with self.assertRaises(ModelLoadError):
+                _download_checkpoint("not-a-url", Path(d) / "m.pth")
+
     def test_real_sample_images(self):
         """Runs on any images placed in tests/samples (prints results)."""
         files = sorted(p for p in SAMPLE_DIR.glob("*") if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}) if SAMPLE_DIR.exists() else []

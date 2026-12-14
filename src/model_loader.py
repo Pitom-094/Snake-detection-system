@@ -17,6 +17,10 @@ the caller must supply them.
 
 from __future__ import annotations
 
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional
@@ -36,10 +40,52 @@ DEFAULT_CHECKPOINT_CANDIDATES = (
 )
 
 DEFAULT_IMG_SIZE = 224  # notebook cell 9: transforms.Resize((224, 224))
+DOWNLOAD_CHUNK_BYTES = 1024 * 1024  # 1 MB
 
 
 class ModelLoadError(RuntimeError):
     """Raised for any user-reportable checkpoint / model problem."""
+
+
+def _download_checkpoint(url: str, dest: Path) -> Path:
+    """Download a checkpoint from an HTTP(S) URL into ``dest``."""
+    parsed = urllib.parse.urlparse(url.strip())
+    if parsed.scheme not in ("https", "http") or not parsed.netloc:
+        raise ModelLoadError("Configured MODEL_URL is not a valid HTTP(S) URL.")
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+
+    req = urllib.request.Request(
+        url.strip(),
+        headers={"User-Agent": "Bangladesh-Snake-Classifier/1.0"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            content_type = (resp.headers.get("Content-Type") or "").lower()
+            if "text/html" in content_type:
+                raise ModelLoadError(
+                    "MODEL_URL returned an HTML webpage instead of a .pth file. "
+                    "Use a direct download URL (for example, a GitHub Release asset "
+                    "URL or Hugging Face /resolve/main/ link)."
+                )
+            with open(tmp, "wb") as out:
+                while True:
+                    chunk = resp.read(DOWNLOAD_CHUNK_BYTES)
+                    if not chunk:
+                        break
+                    out.write(chunk)
+        tmp.replace(dest)
+        return dest
+    except ModelLoadError:
+        tmp.unlink(missing_ok=True)
+        raise
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        tmp.unlink(missing_ok=True)
+        raise ModelLoadError(
+            "Could not download the model checkpoint from MODEL_URL. "
+            "Check that the URL is public and reachable."
+        ) from exc
 
 
 @dataclass
@@ -59,7 +105,10 @@ class LoadedModel:
         return ARCHITECTURE_LABELS.get(self.architecture, self.architecture)
 
 
-def find_checkpoint(explicit: Optional[Path] = None) -> Path:
+def find_checkpoint(
+    explicit: Optional[Path] = None,
+    download_url: Optional[str] = None,
+) -> Path:
     if explicit is not None:
         p = Path(explicit)
         if p.is_file():
@@ -68,9 +117,15 @@ def find_checkpoint(explicit: Optional[Path] = None) -> Path:
     for candidate in DEFAULT_CHECKPOINT_CANDIDATES:
         if candidate.is_file():
             return candidate
+
+    url = (download_url or os.environ.get("MODEL_URL") or "").strip()
+    if url:
+        return _download_checkpoint(url, DEFAULT_CHECKPOINT_CANDIDATES[0])
+
     raise ModelLoadError(
         "Model checkpoint 'snake_model.pth' was not found. Place it in the "
-        "'models/' folder of the project."
+        "'models/' folder locally, or set MODEL_URL in Streamlit Secrets to a "
+        "direct download link (e.g., a GitHub Release asset)."
     )
 
 
@@ -101,8 +156,9 @@ def load_model(
     checkpoint_path: Optional[Path] = None,
     class_names: Optional[List[str]] = None,
     prefer_gpu: bool = False,
+    download_url: Optional[str] = None,
 ) -> LoadedModel:
-    path = find_checkpoint(checkpoint_path)
+    path = find_checkpoint(checkpoint_path, download_url=download_url)
     device = select_device(prefer_gpu)
 
     try:

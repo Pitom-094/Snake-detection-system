@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import logging
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
@@ -296,9 +297,22 @@ st.markdown(
 # --------------------------------------------------------------------------- #
 # Cached resources
 # --------------------------------------------------------------------------- #
-@st.cache_resource(show_spinner="Loading the trained model…")
+def _configured_model_url() -> Optional[str]:
+    """Read optional MODEL_URL from Streamlit secrets or environment variables."""
+    try:
+        if "MODEL_URL" in st.secrets:
+            val = str(st.secrets["MODEL_URL"]).strip()
+            if val:
+                return val
+    except Exception:
+        pass
+    val = os.environ.get("MODEL_URL", "").strip()
+    return val or None
+
+
+@st.cache_resource(show_spinner="Loading the trained model (downloading on first run if needed)…")
 def get_model() -> LoadedModel:
-    return load_model()
+    return load_model(download_url=_configured_model_url())
 
 
 @st.cache_resource(show_spinner=False)

@@ -1,0 +1,10 @@
+# Tested with Python 3.13 on Windows (CPU only).
+# The model was trained in Colab with torch 2.14.1 / torchvision 0.29.1.
+#
+# CPU-only PyTorch wheels (smaller, no CUDA):
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+torchvision==0.29.2
+streamlit==1.68.0
+numpy==2.5.4
+Pillow==13.0.0

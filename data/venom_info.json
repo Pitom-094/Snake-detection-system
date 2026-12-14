@@ -1,0 +1,24 @@
+{
+  "_description": "Reference information keyed by the EXACT class names stored in the model checkpoint. The current model is a binary venom-category classifier (classes: 'Non Venomous', 'Venomous'); it does not identify individual species, so no species-level fields are filled in. Add a species entry only together with a verifiable scientific source.",
+  "label_type": "venom_category",
+  "dataset": {
+    "name": "Snake Dataset India (adityasharma01/snake-dataset-india)",
+    "url": "https://www.kaggle.com/datasets/adityasharma01/snake-dataset-india"
+  },
+  "classes": {
+    "Non Venomous": {
+      "venom_status": "Non-Venomous",
+      "common_name": null,
+      "scientific_name": null,
+      "source": "https://www.kaggle.com/datasets/adityasharma01/snake-dataset-india",
+      "source_note": "Category label as annotated in the training dataset folder names. This is not an independently verified species record."
+    },
+    "Venomous": {
+      "venom_status": "Venomous",
+      "common_name": null,
+      "scientific_name": null,
+      "source": "https://www.kaggle.com/datasets/adityasharma01/snake-dataset-india",
+      "source_note": "Category label as annotated in the training dataset folder names. This is not an independently verified species record."
+    }
+  }
+}

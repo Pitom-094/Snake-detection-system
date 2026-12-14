@@ -1,0 +1,9 @@
+[server]
+# Upload limit in MB (the app additionally enforces 10 MB in code).
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#1d6b4f"

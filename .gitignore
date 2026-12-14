@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Model artifacts (413 MB checkpoint - exceeds GitHub's 100 MB limit)
+models/*.pth
+models/*.pt
+models/*.ckpt
+*.pth
+*.pt
+*.ckpt
+
+# Secrets / local config
+.env
+.streamlit/secrets.toml
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

@@ -80,11 +80,19 @@ def _download_checkpoint(url: str, dest: Path) -> Path:
     except ModelLoadError:
         tmp.unlink(missing_ok=True)
         raise
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+    except urllib.error.HTTPError as exc:
         tmp.unlink(missing_ok=True)
         raise ModelLoadError(
-            "Could not download the model checkpoint from MODEL_URL. "
-            "Check that the URL is public and reachable."
+            f"Could not download the model checkpoint from MODEL_URL "
+            f"(HTTP {exc.code} {exc.reason}). Make sure the file is uploaded "
+            f"to a public release/host and the URL is exact."
+        ) from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        tmp.unlink(missing_ok=True)
+        reason = getattr(exc, "reason", None) or str(exc) or "network error"
+        raise ModelLoadError(
+            f"Could not download the model checkpoint from MODEL_URL ({reason}). "
+            f"Check that the URL is public and reachable."
         ) from exc
 
 

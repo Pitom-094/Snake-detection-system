@@ -2,10 +2,13 @@
 
 **AI-Based Snake Classification Web Application** built with **PyTorch** and **Streamlit**.
 
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://snake-detection-system-fsgjhet9wt45rvaztbykac.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.15%20(CPU)-EE4C2C?logo=pytorch&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-CPU-EE4C2C?logo=pytorch&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Cloud%20Deployed-FF4B4B?logo=streamlit&logoColor=white)
 ![Status](https://img.shields.io/badge/Mode-Research%20%26%20Educational-196449)
+
+🚀 **Live App:** [https://snake-detection-system-fsgjhet9wt45rvaztbykac.streamlit.app/](https://snake-detection-system-fsgjhet9wt45rvaztbykac.streamlit.app/)
 
 ---
 
@@ -56,7 +59,7 @@ Details recovered directly from `extend_snake.ipynb` and verified against `model
 ## Project Structure
 
 ```text
-Bangladesh-Snake-Classifier/
+Snake-detection-system/
 ├── app.py                        # Main Streamlit web application
 ├── src/
 │   ├── __init__.py
@@ -88,8 +91,8 @@ Bangladesh-Snake-Classifier/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo-name>.git
-cd <your-repo-name>
+git clone https://github.com/Pitom-094/Snake-detection-system.git
+cd Snake-detection-system
 ```
 
 ### 2. Create and activate a virtual environment
@@ -109,18 +112,24 @@ source .venv/bin/activate
 ### 3. Install dependencies (CPU-only PyTorch)
 
 ```bash
-pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
 ```
 
 ### 4. Add the trained model checkpoint
 
-Because `snake_model.pth` (~413 MB) exceeds GitHub's 100 MB file size limit, it is excluded in `.gitignore`. Download or copy your trained checkpoint into:
+Because `snake_model.pth` (~413 MB) exceeds GitHub's 100 MB file size limit, it is hosted on [GitHub Releases (`v1.0`)](https://github.com/Pitom-094/Snake-detection-system/releases/tag/v1.0).
+
+Either download [`snake_model.pth`](https://github.com/Pitom-094/Snake-detection-system/releases/download/v1.0/snake_model.pth) into:
 
 ```text
 models/snake_model.pth
 ```
 
-*(Recommended ways to share the checkpoint for GitHub users: attach it to a **GitHub Release**, host it on **Hugging Face Hub** / **Google Drive**, or track it with **Git LFS**.)*
+or set `MODEL_URL` (in your environment or Streamlit Cloud **Secrets**) and the app will download it automatically on first startup:
+
+```toml
+MODEL_URL = "https://github.com/Pitom-094/Snake-detection-system/releases/download/v1.0/snake_model.pth"
+```
 
 ### 5. Run the Streamlit app
 
